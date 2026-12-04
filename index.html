@@ -24,6 +24,23 @@
 @media(max-width:900px){.intent-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.intent-section{padding:60px 0}.intent-option{min-height:140px}}
 @media(max-width:600px){.opening{min-height:540px}.opening h1{font-size:38px;letter-spacing:-1px}.opening-mark{width:72px;height:72px;font-size:39px;margin-bottom:26px}.opening-sub{font-size:12px}.intent-panel{padding:28px 17px;border-radius:25px}.panel-heading{margin-bottom:25px}.panel-heading p{font-size:12px}.intent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.intent-option{min-height:132px;border-radius:17px}.intent-option:last-child{grid-column:1/-1;min-height:112px}.option-symbol{width:42px;height:42px;font-size:20px}.intent-option strong{font-size:14px}.intent-option small{font-size:9px}.spread{gap:9px}.draw-card{max-width:100%}.position{font-size:10px}.card-name{font-size:12px}.card-meta{font-size:8px}.orientation{font-size:9px}.meaning-card{grid-template-columns:1fr;gap:11px;padding:18px}.meaning-card p{font-size:12px}.insight-grid{grid-template-columns:1fr}.insight-box,.summary-box{padding:20px}.results-section{padding:54px 0 80px}.warp-deck{width:145px;height:220px}.warp-label{font-size:11px;top:18%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* personalized opening + timed hesitation */
+.opening-greeting{margin:0 auto 17px;color:var(--gold2);font-size:clamp(16px,2.4vw,23px);font-weight:500;letter-spacing:.1px;text-shadow:0 0 24px rgba(221,189,123,.2)}
+.opening h1{max-width:950px;font-size:clamp(31px,5.5vw,62px);line-height:1.55}
+.opening-sub{max-width:700px;margin:0 auto;color:#d5cddc;font-size:clamp(13px,1.8vw,16px);line-height:2}
+.hesitation-line{min-height:0;margin:0;text-align:center;color:var(--gold2);font-size:13px;font-weight:500;line-height:1.9;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .55s ease,transform .55s ease,margin .55s ease; text-shadow:0 0 22px rgba(221,189,123,.22)}
+.hesitation-line.show{min-height:28px;margin:17px 0 0;opacity:1;visibility:visible;transform:none}
+.warp-words{position:absolute;z-index:3;top:29%;left:50%;width:min(90vw,620px);height:120px;transform:translateX(-50%);pointer-events:none}
+.warp-words span{position:absolute;inset:0;display:grid;place-items:center;opacity:0;color:#f8e6bf;font-weight:700;font-size:clamp(54px,9vw,88px);letter-spacing:2px;text-shadow:0 0 18px rgba(244,215,164,.75),0 0 55px rgba(168,133,227,.55)}
+/* Spell animation is deliberately triggered only when the star tunnel becomes visible. */
+.warp.active .warp-words span{animation:spellWord .78s cubic-bezier(.16,.76,.22,1) both}
+.warp.active .warp-words span:nth-child(1){font-size:clamp(78px,15vw,132px);animation-delay:.05s}
+.warp.active .warp-words span:nth-child(2){animation-delay:.82s}
+.warp.active .warp-words span:nth-child(3){animation-delay:1.59s}
+.warp.active .warp-words span:nth-child(4){font-size:clamp(46px,8vw,78px);animation-delay:2.36s}
+@keyframes spellWord{0%{opacity:0;transform:translateY(22px) scale(.42);filter:blur(8px)}18%{opacity:1;transform:translateY(0) scale(1.12);filter:blur(0)}52%{opacity:1;transform:translateY(-3px) scale(1);filter:blur(0)}100%{opacity:0;transform:translateY(-22px) scale(.78);filter:blur(7px)}}
+@media(max-width:600px){.opening-greeting{font-size:16px;margin-bottom:12px}.opening h1{font-size:clamp(28px,8.5vw,39px);line-height:1.65}.opening-sub{font-size:12px;max-width:330px}.warp-words{top:26%;height:95px}.warp-words span:nth-child(1){font-size:78px}.warp-words span:nth-child(4){font-size:45px}}
 </style>
 </head>
 <body>
@@ -31,8 +48,9 @@
  <div class="opening-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="opening-content">
   <div class="opening-mark" aria-hidden="true">✧</div>
-  <h1>فالگیرِ قهار نیکتا، <span>امید۱۳۸۲</span></h1>
-  <p class="opening-sub">نیتت را در دل نگه دار؛ نشانه‌ها در راه‌اند.</p>
+  <p class="opening-greeting">سلام سلام، امیدوارم حال دلت خوب باشه</p>
+  <h1>فالگیرِ قهار نیکتا هستم، <span>امید۱۳۸۲</span></h1>
+  <p class="opening-sub">اگه نیکتا نیستی از همون راهی که اومدی برگرد!</p>
  </div>
  <button class="opening-skip" id="skipOpening" type="button">رفتن به انتخاب نیت <span aria-hidden="true">↓</span></button>
 </section>
@@ -40,7 +58,7 @@
 <section class="intent-section" id="intentStep">
  <div class="wrap">
   <div class="intent-panel">
-   <div class="panel-heading"><div class="small-kicker">انتخاب نیت</div><h2>ذهن و دلت درگیر کدام موضوع است؟</h2><p>یکی از این پنج نیت را انتخاب کن؛ بعد از گذر از تونل ستاره‌ها، کارت‌ها برایت رو می‌شوند.</p></div>
+   <div class="panel-heading"><div class="small-kicker">انتخاب نیت</div><h2>ذهن و دلت درگیر چیه گلم؟</h2><p>یکی از این پنج نیت رو انتخاب بکن؛ خیالت راحت باشه من حتی نگاهم نمیکنم</p></div>
    <div class="intent-grid" id="intentGrid" role="group" aria-label="انتخاب موضوع فال">
     <button class="intent-option" data-intent="work" type="button"><span class="option-symbol">✦</span><strong>کاری</strong><small>شغل، مسیر حرفه‌ای و فرصت‌ها</small></button>
     <button class="intent-option" data-intent="money" type="button"><span class="option-symbol">◈</span><strong>مالی</strong><small>پول، درآمد و گشایش مالی</small></button>
@@ -49,6 +67,7 @@
     <button class="intent-option" data-intent="breakup" type="button"><span class="option-symbol">❧</span><strong>کات</strong><small>جدایی، فاصله و احتمال بازگشت</small></button>
    </div>
    <p class="intent-foot">با انتخاب هر موضوع، خوانش سه‌کارتی همان لحظه آغاز می‌شود.</p>
+   <p class="hesitation-line" id="hesitationLine" aria-live="polite"></p>
   </div>
  </div>
 </section>
@@ -69,7 +88,7 @@
  </div>
 </section>
 </main>
-<div class="warp" id="warp" aria-hidden="true"><canvas id="starCanvas"></canvas><div class="warp-vignette"></div><div class="warp-label">از میان ستاره‌ها، نشانه‌ها آشکار می‌شوند</div><div class="warp-deck"><div class="warp-card"></div><div class="warp-card"></div><div class="warp-card"></div></div></div>
+<div class="warp" id="warp" aria-hidden="true"><canvas id="starCanvas"></canvas><div class="warp-vignette"></div><div class="warp-words" aria-hidden="true"><span>اجی</span><span>مجی</span><span>لا</span><span>ترجیییی</span></div><div class="warp-deck"><div class="warp-card"></div><div class="warp-card"></div><div class="warp-card"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
 <script>
@@ -109,7 +128,7 @@ const PROMISES={
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-let currentTopic=null,currentDraw=[],imageMap={},drawLock=false,starFrame=null,starRunning=false;
+let currentTopic=null,currentDraw=[],imageMap={},drawLock=false,starFrame=null,starRunning=false,hesitationTimer=null;
 function showToast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
 async function downloadReadingImage(){
  const button=$('#downloadBtn');
@@ -194,12 +213,14 @@ async function beginReading(topic){
  const section=$('#resultsSection');section.classList.add('show');section.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  await wait(1800);drawLock=false;$$('.intent-option').forEach(b=>b.disabled=false);
 }
-function goToIntent(){const opening=$('#opening');if(opening.classList.contains('collapsed'))return;opening.classList.add('fade-away');setTimeout(()=>{opening.classList.add('collapsed');$('#intentStep').classList.add('arrived');$('#intentStep').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});},650)}
+function hideHesitation(){clearTimeout(hesitationTimer);hesitationTimer=null;$('#hesitationLine').classList.remove('show');}
+function scheduleHesitation(){hideHesitation();hesitationTimer=setTimeout(()=>{if(!drawLock&&currentTopic===null&&!$('.intent-option.selected')){$('#hesitationLine').textContent='چیه دو دلی. نکنه به قدرت فالگیریم شک داری؟!';$('#hesitationLine').classList.add('show');}},10000)}
+function goToIntent(){const opening=$('#opening');if(opening.classList.contains('collapsed'))return;opening.classList.add('fade-away');setTimeout(()=>{opening.classList.add('collapsed');$('#intentStep').classList.add('arrived');$('#intentStep').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});scheduleHesitation();},650)}
 $('#skipOpening').addEventListener('click',goToIntent);
-setTimeout(goToIntent,3200);
-$$('.intent-option').forEach(button=>button.addEventListener('click',()=>{if(drawLock)return;const topic=button.dataset.intent;$$('.intent-option').forEach(b=>b.classList.toggle('selected',b===button));setTimeout(()=>beginReading(topic),360)}));
+setTimeout(goToIntent,5200);
+$$('.intent-option').forEach(button=>button.addEventListener('click',()=>{if(drawLock)return;hideHesitation();const topic=button.dataset.intent;$$('.intent-option').forEach(b=>b.classList.toggle('selected',b===button));setTimeout(()=>beginReading(topic),360)}));
 $('#downloadBtn').addEventListener('click',downloadReadingImage);
-$('#resetBtn').addEventListener('click',()=>{$('#resultsSection').classList.remove('show');$('#intentStep').classList.remove('departed');$$('.intent-option').forEach(b=>{b.classList.remove('selected');b.disabled=false});$('#intentStep').classList.add('arrived');$('#intentStep').scrollIntoView({behavior:'smooth',block:'start'});currentDraw=[];currentTopic=null;});
+$('#resetBtn').addEventListener('click',()=>{$('#resultsSection').classList.remove('show');$('#intentStep').classList.remove('departed');$$('.intent-option').forEach(b=>{b.classList.remove('selected');b.disabled=false});$('#intentStep').classList.add('arrived');$('#intentStep').scrollIntoView({behavior:'smooth',block:'start'});currentDraw=[];currentTopic=null;scheduleHesitation();});
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reduced-motion');}
 </script>
 </body>
